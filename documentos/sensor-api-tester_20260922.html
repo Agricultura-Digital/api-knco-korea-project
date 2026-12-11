@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KNSSM Sensor API Console</title>
+<style>
+  :root {
+    --bg: #f5f7f9;
+    --card: #ffffff;
+    --border: #dde3e8;
+    --text: #1f2933;
+    --muted: #6b7683;
+    --accent: #1a7f5a;
+    --accent-hover: #14684a;
+    --error: #c0392b;
+    --code-bg: #f0f3f5;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px 16px 64px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  main { max-width: 980px; margin: 0 auto; }
+  .head-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 20px; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  fieldset {
+    border: none; margin: 0; padding: 0;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label, .field-label { font-weight: 600; font-size: 13px; }
+  label .opt { font-weight: 400; color: var(--muted); }
+  input {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="checkbox"] {
+    padding: 0;
+    border: none;
+    background: none;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    accent-color: var(--accent);
+  }
+  input:focus { outline: 2px solid #b7dccb; border-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  button {
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .toggle-group { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .toggle-group button { border: none; border-radius: 0; padding: 7px 14px; }
+  .toggle-group button.active { background: var(--accent); color: #fff; }
+  .toggle-group.lang button,
+  .toggle-group.small button { padding: 5px 12px; font-size: 13px; }
+  /* 엔드포인트 토글은 입력란 폭을 두 버튼이 정확히 절반씩 나눠 갖는다. */
+  #endpointGroup { display: flex; }
+  #endpointGroup button { flex: 1 1 0; }
+
+  /* ── 도움말(스모크 테스트 시트) 오버레이 ── */
+  .head-tools { display: flex; gap: 8px; align-items: center; }
+  .help-btn { width: 30px; height: 30px; padding: 0; border-radius: 50%; font-weight: 700; }
+  #helpOverlay, #colsOverlay {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(31, 41, 51, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  #helpOverlay[hidden], #colsOverlay[hidden] { display: none; }
+  .help-panel {
+    background: var(--card);
+    border-radius: 10px;
+    max-width: 960px; width: 100%;
+    max-height: 85vh; overflow: auto;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  }
+  .help-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  #helpClose, #colsClose { padding: 4px 10px; }
+  /* 시트의 설명 칸은 본문 폰트로 여러 줄 표시를 허용한다. */
+  .help-table td { font-family: inherit; font-size: 13px; white-space: normal; }
+  .help-table td.mono { font-family: var(--mono); font-size: 12.5px; }
+  .help-table td.nowrap { white-space: nowrap; }
+  .help-table th { white-space: nowrap; }
+  .help-note { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+
+  /* ── 표시할 열 선택 팝업 ── */
+  /* 그룹은 한 줄에 하나씩 쌓고, 두 열로 나누는 것은 그룹 안의 항목이다.
+     그룹까지 나란히 놓으면 항목에 돌아가는 폭이 모자라 이름이 접힌다. */
+  .cols-panel { max-width: 820px; }
+  .cols-groups { display: grid; gap: 14px; }
+  .cols-group {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  /* 항목 이름과 필드명이 한 줄에 들어갈 만큼 열 폭을 확보한다. 화면이 좁아
+     그만큼을 두 번 넣을 수 없으면 auto-fit 이 한 열로 접는다. */
+  .cols-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    column-gap: 20px;
+  }
+  .cols-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 3px 0;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  /* 그룹 전체를 한 번에 켜고 끄는 줄. 아래 세부 항목과 구분선으로 나눈다. */
+  .cols-row.group {
+    font-weight: 600;
+    margin-bottom: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cols-row .field-name {
+    margin-left: auto;
+    padding-left: 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .cols-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .cols-actions button { padding: 6px 14px; font-size: 13px; }
+
+  /* 표 바로 위, 오른쪽 끝에 붙는 도구 줄. 설정 대상인 표 옆에 두어야
+     이 도구들이 무엇을 바꾸는지가 분명해진다. 센서 종류 선택을 왼쪽에,
+     표시할 열 선택 버튼을 오른쪽에 둔다. */
+  .table-tools {
+    display: flex; justify-content: flex-end; align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .type-box { display: inline-flex; align-items: center; gap: 6px; }
+  .type-box label { color: var(--muted); }
+  .type-box select {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .type-box select:focus { outline: 2px solid #b7dccb; border-color: var(--accent); }
+  .opts-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+  .opts-btn .icon { width: 14px; height: 14px; flex: none; }
+
+  #requestLine {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 8px 10px;
+    word-break: break-all;
+    margin-top: 12px;
+    display: none;
+  }
+  /* 아직 URL을 만들 수 없을 때(필수 입력 누락 등)의 미리보기 문구 */
+  #requestLine.invalid { color: var(--muted); }
+  #statusLine { margin-top: 12px; font-size: 13px; display: none; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-family: var(--mono);
+    margin-right: 8px;
+  }
+  .badge.ok { background: #e3f4ec; color: var(--accent); }
+  .badge.err { background: #fbe9e7; color: var(--error); }
+
+  #resultCard { display: none; }
+  .result-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .result-head .toggles { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap.meta-table { margin-bottom: 12px; }
+  /* 헤더와 첫 열을 고정하려면 표가 스스로 스크롤하는 상자여야 한다. .table-wrap
+     이 가로 스크롤 상자인 이상 고정의 기준은 페이지가 아니라 이 상자가 되므로,
+     높이를 제한해 세로로도 스크롤되게 만들어야 헤더가 자리를 지킨다. 덤으로
+     가로 스크롤바가 표 바닥이 아니라 늘 화면 안에 남는다. 결과 표에만 걸어야
+     한다 — 도움말 시트의 표는 패널이 이미 스크롤하므로 스크롤바가 두 겹이 된다. */
+  #resultBody .table-wrap {
+    overflow: auto;
+    max-height: 75vh;
+    /* 트랙패드로 좌우를 쓸 때 브라우저가 뒤로 가기로 받아들이지 않게 한다.
+       세로는 잠그지 않는다 — 표 끝에서 페이지 스크롤로 이어져야 한다. */
+    overscroll-behavior-x: contain;
+  }
+  /* 봉투 정보 표는 한 줄뿐이라 높이를 제한할 이유가 없다. */
+  #resultBody .table-wrap.meta-table {
+    max-height: none;
+    overflow: auto hidden;
+  }
+  /* 봉투 정보 표는 열 수가 적어 폭에 여유가 있으므로 헤더를 한 줄로 유지한다. */
+  .table-wrap.meta-table th { white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+  }
+  /* 헤더는 줄바꿈을 허용해 열 폭을 줄이고, 값은 한 줄을 유지한다.
+     pre-line은 headerText()가 괄호 앞에 넣는 \n을 실제 줄바꿈으로 살린다. */
+  th {
+    background: var(--code-bg);
+    font-weight: 600;
+    text-align: center;
+    white-space: pre-line;
+    vertical-align: middle;
+    line-height: 1.3;
+  }
+  td { white-space: nowrap; font-family: var(--mono); font-size: 12.5px; }
+  td.null { color: var(--muted); }
+  tbody tr:nth-child(even) { background: #fafbfc; }
+
+  /* 세로로 스크롤해도 헤더가, 가로로 스크롤해도 첫 열(관측 시각)이 남는다.
+     어느 값이 어느 항목인지, 어느 시각의 관측인지를 놓치지 않게 한다.
+     border-collapse 에서는 고정된 셀의 테두리가 따라 움직이지 않아 사라지므로,
+     같은 자리에 그림자로 선을 그린다. */
+  #resultBody thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: inset 0 1px 0 var(--border), inset 0 -1px 0 var(--border);
+  }
+  #resultBody th:first-child,
+  #resultBody td:first-child {
+    position: sticky;
+    left: 0;
+  }
+  #resultBody th:first-child { z-index: 3; }
+  #resultBody td:first-child {
+    z-index: 1;
+    background: var(--card);
+    box-shadow: inset -1px 0 0 var(--border);
+  }
+  #resultBody tbody tr:nth-child(even) td:first-child { background: #fafbfc; }
+
+  /* 관측 시각 열의 폭을 고정한다. 표가 width:100% 라서 열 수가 줄면 남는 폭이
+     열마다 나뉘어 첫 열까지 넓어지는데, 센서 종류를 바꿀 때마다 기준 열이
+     들썩이면 값을 눈으로 따라가기 어렵다. 폭은 가장 긴 표기인 오프셋 포함
+     RFC 3339(2026-09-22T11:00:00+09:00, 25자)가 한 줄에 들어가는 값으로 잡았다.
+     봉투 정보 표는 열 구성이 고정이라 해당하지 않으므로 제외한다. */
+  #resultBody .table-wrap:not(.meta-table) th:first-child,
+  #resultBody .table-wrap:not(.meta-table) td:first-child {
+    width: 220px;
+    min-width: 220px;
+    max-width: 220px;
+  }
+
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    overflow-x: auto;
+    max-height: 560px;
+  }
+  .empty { color: var(--muted); padding: 12px 0; }
+  .error-box {
+    background: #fbe9e7;
+    border: 1px solid #f0c4bd;
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--error);
+  }
+  .error-box .rid { font-family: var(--mono); font-size: 12px; color: #8d5049; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head-row">
+    <h1 data-i18n="title">KNSSM Sensor API Console</h1>
+    <span class="head-tools">
+      <button type="button" id="helpBtn" class="help-btn" aria-haspopup="dialog">?</button>
+      <span class="toggle-group lang" role="group" aria-label="Language">
+        <button type="button" id="langEn" class="active">EN</button>
+        <button type="button" id="langKo">한국어</button>
+      </span>
+    </span>
+  </div>
+  <p class="subtitle" data-i18n="subtitle"></p>
+
+  <form class="card" id="reqForm">
+    <fieldset id="formFields">
+      <div class="grid">
+        <div class="field">
+          <label for="baseUrl">Base URL</label>
+          <input id="baseUrl" value="https://knssm.signit.co.kr" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <input id="apiKey" type="password" placeholder="fpk_..." spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="deviceId">Device ID</label>
+          <input id="deviceId" placeholder="KSS25A0007" spellcheck="false">
+        </div>
+        <div class="field">
+          <span class="field-label" data-i18n="label.endpoint"></span>
+          <span class="toggle-group" role="group" id="endpointGroup">
+            <button type="button" id="epCurrent" data-i18n="option.current"></button>
+            <button type="button" id="epHistory" class="active" data-i18n="option.history"></button>
+          </span>
+        </div>
+      </div>
+
+      <div class="grid" id="historyParams" style="margin-top:12px;">
+        <div class="field">
+          <label for="fromInput">from <span class="opt" data-i18n="opt.from"></span></label>
+          <input id="fromInput" type="datetime-local" step="1">
+          <span class="hint" data-i18n="hint.from"></span>
+        </div>
+        <div class="field">
+          <label for="toInput">to <span class="opt" data-i18n="opt.to"></span></label>
+          <input id="toInput" type="datetime-local" step="1">
+        </div>
+        <div class="field">
+          <label for="limitInput">limit <span class="opt" data-i18n="opt.limit"></span></label>
+          <input id="limitInput" type="number" min="1" max="10000" placeholder="1000">
+        </div>
+      </div>
+
+      <div id="requestLine"></div>
+      <div class="row">
+        <button type="submit" class="primary" id="sendBtn" data-i18n="btn.send"></button>
+      </div>
+    </fieldset>
+    <div id="statusLine"></div>
+  </form>
+
+  <div id="helpOverlay" hidden>
+    <div class="help-panel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-head">
+        <strong id="helpTitle"></strong>
+        <button type="button" id="helpClose" aria-label="Close">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table class="help-table" id="helpTable"></table>
+      </div>
+      <p class="help-note" id="helpNote"></p>
+    </div>
+  </div>
+
+  <div id="colsOverlay" hidden>
+    <div class="help-panel cols-panel" role="dialog" aria-modal="true" aria-labelledby="colsTitle">
+      <div class="help-head">
+        <strong id="colsTitle"></strong>
+        <button type="button" id="colsClose" aria-label="Close">✕</button>
+      </div>
+      <div class="cols-groups" id="colsGroups"></div>
+      <div class="cols-actions">
+        <button type="button" id="colsAll"></button>
+        <button type="button" id="colsNone"></button>
+      </div>
+      <p class="help-note" id="colsNote"></p>
+    </div>
+  </div>
+
+  <section class="card" id="resultCard">
+    <div class="result-head">
+      <strong data-i18n="result.title"></strong>
+      <span class="toggles">
+        <span class="toggle-group small" role="group" id="timeGroup">
+          <button type="button" id="timeUtc" class="active">UTC</button>
+          <button type="button" id="timeLocal">Local</button>
+          <button type="button" id="timeDevice">Device time</button>
+        </span>
+        <span class="toggle-group small" role="group" id="headerGroup">
+          <button type="button" id="headFields" class="active" data-i18n="btn.fields"></button>
+          <button type="button" id="headLabels" data-i18n="btn.labels"></button>
+        </span>
+        <span class="toggle-group small" role="group" id="viewGroup">
+          <button type="button" id="viewTable" class="active" data-i18n="btn.table"></button>
+          <button type="button" id="viewJson">JSON</button>
+        </span>
+      </span>
+    </div>
+    <!-- 표를 그릴 때 render() 가 이 둘을 표 위의 도구 줄로 옮긴다. 옮긴 뒤에도
+         같은 노드를 계속 쓰므로 등록해 둔 처리기가 그대로 살아 있다. -->
+    <span id="typeBox" class="type-box" hidden>
+      <label for="typeSelect" data-i18n="type.label"></label>
+      <select id="typeSelect">
+        <option value="all">All</option>
+        <option value="weather">weather</option>
+        <option value="soil">soil</option>
+      </select>
+    </span>
+    <button type="button" id="colsBtn" class="opts-btn" hidden aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path fill="currentColor" fill-rule="evenodd" d="M12.82 6.34 L14.85 6.54 L14.85 9.46 L12.82 9.66 L12.58 10.24 L13.87 11.81 L11.81 13.87 L10.24 12.58 L9.66 12.82 L9.46 14.85 L6.54 14.85 L6.34 12.82 L5.76 12.58 L4.19 13.87 L2.13 11.81 L3.42 10.24 L3.18 9.66 L1.15 9.46 L1.15 6.54 L3.18 6.34 L3.42 5.76 L2.13 4.19 L4.19 2.13 L5.76 3.42 L6.34 3.18 L6.54 1.15 L9.46 1.15 L9.66 3.18 L10.24 3.42 L11.81 2.13 L13.87 4.19 L12.58 5.76 Z M5.40 8.00 a2.60 2.60 0 1 0 5.20 0 a2.60 2.60 0 1 0 -5.20 0 Z"/>
+      </svg>
+      <span data-i18n="cols.title"></span>
+    </button>
+    <div id="resultBody"></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("reqForm");
+  // 표를 다시 그릴 때마다 문서에서 떨어졌다 붙는 버튼이라, 노드를 붙잡아 둔다.
+  // 떨어진 동안에는 $("colsBtn") 으로 찾을 수 없다.
+  var colsBtn = $("colsBtn");
+  var typeBox = $("typeBox");
+  var typeSelect = $("typeSelect");
+  var lastResponse = null;   // { status, ok, json, rawText, elapsedMs }
+  var viewMode = "table";
+
+  // ── 다국어 문자열 (기본 영문) ───────────────────────────────────
+  var STR = {
+    en: {
+      "title": "KNSSM Sensor API Console",
+      "subtitle": "Enter the parameters and send a request; the response is shown below as a table or JSON.",
+      "label.endpoint": "Endpoint",
+      "option.current": "Current",
+      "option.history": "History",
+      "opt.from": "(required)",
+      "hint.from": "The local time you enter is sent converted to UTC (Z)",
+      "opt.to": "(defaults to now)",
+      "opt.limit": "(default 1000, max 10000)",
+      "btn.send": "Send Request",
+      "btn.table": "Table",
+      "btn.fields": "Field names",
+      "btn.labels": "Labels",
+      "btn.help": "Help",
+      "aria.view": "Display format",
+      "aria.header": "Table header style",
+      "aria.time": "Time display",
+      "type.label": "Sensor type",
+      "cols.title": "Choose columns to display",
+      "cols.weather": "Weather station (WSC11)",
+      "cols.soil": "Soil sensor (TERROS)",
+      "cols.station": "Station status & position",
+      "cols.all": "Select all",
+      "cols.none": "Clear all",
+      "cols.note": "The \"Observed at\" column is always shown. The choice is remembered in this browser.",
+      "help.title": "Smoke Test Sheet",
+      "help.no": "#",
+      "help.item": "Test item",
+      "help.request": "Request",
+      "help.expected": "Expected",
+      "help.checks": "What is verified",
+      "help.note": "Every error envelope is {request_id, error: {code, message}} and request_id starts with \"req_\".",
+      "result.title": "Response",
+      "status.requesting": "Requesting...",
+      "status.ok": "Success",
+      "status.fail": "Failed",
+      "err.needBase": "Please enter the Base URL.",
+      "err.needDevice": "Please enter the Device ID.",
+      "err.needFrom": "The history query requires 'from'.",
+      "err.badFrom": "The 'from' time is not valid.",
+      "err.badTo": "The 'to' time is not valid.",
+      "err.fetch": "The request itself failed: {msg} (this may be a network or CORS problem)",
+      "empty": "There are no sensor readings to display. (Switch to the JSON view to inspect the raw response.)",
+      "emptyBody": "(empty response)",
+      "col.observed": "Observed at",
+      "col.temp": "Air temp (℃)",
+      "col.humid": "Humidity (%)",
+      "col.soilTemp": "Soil temp (℃)",
+      "col.soilHumid": "Soil moisture (%)",
+      "col.ec": "EC",
+      "col.vwc": "VWC",
+      "col.raw": "Raw",
+      "col.absHumid": "Absolute humidity (g/m³)",
+      "col.dewPoint": "Dew point (℃)",
+      "col.apAbs": "Absolute pressure (hPa)",
+      "col.apRel": "Relative pressure (hPa)",
+      "col.windSpeed": "Wind speed (m/s)",
+      "col.windDir": "Wind direction (°)",
+      "col.irradiance": "Solar irradiance (W/m²)",
+      "col.precip": "Precipitation",
+      "col.brightN": "Brightness N (kLux)",
+      "col.brightE": "Brightness E (kLux)",
+      "col.brightS": "Brightness S (kLux)",
+      "col.brightW": "Brightness W (kLux)",
+      "col.twilight": "Twilight (Lux)",
+      "col.inTemp": "Internal temp (℃)",
+      "col.status": "Sensor status",
+      "col.gpsLong": "GPS longitude (°)",
+      "col.gpsLat": "GPS latitude (°)",
+      "col.elev": "Elevation angle (°)",
+      "col.geoDir": "Geographic direction (°)",
+      "metaCol.device": "Device",
+      "metaCol.tz": "Device time zone",
+      "metaCol.from": "From",
+      "metaCol.to": "To",
+      "metaCol.count": "Count",
+      "metaCol.truncated": "Truncated",
+      "metaCol.observed": "Observed at"
+    },
+    ko: {
+      "title": "KNSSM 센서 API 콘솔",
+      "subtitle": "파라미터를 입력하고 요청을 보내면, 응답을 표 또는 JSON으로 확인할 수 있습니다.",
+      "label.endpoint": "엔드포인트",
+      "option.current": "현재값",
+      "option.history": "이력",
+      "opt.from": "(필수)",
+      "hint.from": "입력한 로컬 시각을 UTC(Z)로 변환해 보냅니다",
+      "opt.to": "(생략 시 현재 시각)",
+      "opt.limit": "(기본 1000, 최대 10000)",
+      "btn.send": "요청 보내기",
+      "btn.table": "표",
+      "btn.fields": "필드명",
+      "btn.labels": "라벨",
+      "btn.help": "도움말",
+      "aria.view": "표시 형식",
+      "aria.header": "표 헤더 표기",
+      "aria.time": "시각 표시",
+      "type.label": "센서 종류",
+      "cols.title": "표시할 열 선택",
+      "cols.weather": "기상 센서 (WSC11)",
+      "cols.soil": "토양 센서 (TERROS)",
+      "cols.station": "기기 상태·설치 위치",
+      "cols.all": "전체 선택",
+      "cols.none": "전체 해제",
+      "cols.note": "관측 시각 열은 항상 표시됩니다. 선택한 내용은 이 브라우저에 저장됩니다.",
+      "help.title": "스모크 테스트 시트",
+      "help.no": "#",
+      "help.item": "테스트 항목",
+      "help.request": "요청",
+      "help.expected": "기대 응답",
+      "help.checks": "확인 내용",
+      "help.note": "모든 오류 응답은 {request_id, error: {code, message}} 형식의 응답 공통 필드를 따르고, request_id 는 \"req_\" 로 시작합니다.",
+      "result.title": "응답",
+      "status.requesting": "요청 중...",
+      "status.ok": "성공",
+      "status.fail": "실패",
+      "err.needBase": "Base URL을 입력해 주세요.",
+      "err.needDevice": "Device ID를 입력해 주세요.",
+      "err.needFrom": "이력 조회에는 from이 필수입니다.",
+      "err.badFrom": "from 시각 형식이 올바르지 않습니다.",
+      "err.badTo": "to 시각 형식이 올바르지 않습니다.",
+      "err.fetch": "요청 자체가 실패했습니다: {msg} (네트워크 또는 CORS 문제일 수 있습니다)",
+      "empty": "표시할 관측 데이터가 없습니다. (JSON 보기로 응답 원문을 확인할 수 있습니다)",
+      "emptyBody": "(빈 응답)",
+      "col.observed": "관측 시각",
+      "col.temp": "기온(℃)",
+      "col.humid": "습도(%)",
+      "col.soilTemp": "지온(℃)",
+      "col.soilHumid": "토양수분(%)",
+      "col.ec": "EC",
+      "col.vwc": "VWC",
+      "col.raw": "원시값",
+      "col.absHumid": "절대습도(g/m³)",
+      "col.dewPoint": "이슬점(℃)",
+      "col.apAbs": "절대기압(hPa)",
+      "col.apRel": "상대기압(hPa)",
+      "col.windSpeed": "풍속(m/s)",
+      "col.windDir": "풍향(°)",
+      "col.irradiance": "일사량(W/m²)",
+      "col.precip": "강수 상태",
+      "col.brightN": "북측 조도(kLux)",
+      "col.brightE": "동측 조도(kLux)",
+      "col.brightS": "남측 조도(kLux)",
+      "col.brightW": "서측 조도(kLux)",
+      "col.twilight": "박명(Lux)",
+      "col.inTemp": "기기 내부 온도(℃)",
+      "col.status": "센서 상태",
+      "col.gpsLong": "GPS 경도(°)",
+      "col.gpsLat": "GPS 위도(°)",
+      "col.elev": "고도각(°)",
+      "col.geoDir": "방위각(°)",
+      "metaCol.device": "장비",
+      "metaCol.tz": "장비 타임존",
+      "metaCol.from": "조회 시작",
+      "metaCol.to": "조회 끝",
+      "metaCol.count": "관측 수",
+      "metaCol.truncated": "잘림 여부",
+      "metaCol.observed": "관측 시각"
+    }
+  };
+
+  var LANG_KEY = "knssm-api-tester-lang";
+  var lang = "en";
+  try { lang = localStorage.getItem(LANG_KEY) || "en"; } catch (e) { /* 무시 */ }
+  if (lang !== "en" && lang !== "ko") lang = "en";
+
+  // 표 헤더 표기: "field"는 응답 JSON 필드명 그대로, "label"은 사람이 읽는 라벨.
+  var HEADER_KEY = "knssm-api-tester-headers";
+  var headerMode = "field";
+  try { headerMode = localStorage.getItem(HEADER_KEY) || "field"; } catch (e) { /* 무시 */ }
+  if (headerMode !== "field" && headerMode !== "label") headerMode = "field";
+
+  // 표시할 센서 항목. 열 하나하나를 따로 켜고 끈다(표시할 열 선택 팝업). 저장된
+  // 값에 없는 필드는 켜진 것으로 본다 — 나중에 응답 필드가 늘어도 그 열이
+  // 저장된 설정 때문에 숨겨지지 않는다. 열 목록은 SENSOR_COLS 가 갖고 있다.
+  var COLS_KEY = "knssm-api-tester-columns";
+  var shownCols = {};
+  try {
+    var savedCols = JSON.parse(localStorage.getItem(COLS_KEY) || "null");
+    if (savedCols && typeof savedCols === "object") shownCols = savedCols;
+  } catch (e) { /* 무시 */ }
+
+  function isShown(field) { return shownCols[field] !== false; }
+  function saveCols() {
+    try { localStorage.setItem(COLS_KEY, JSON.stringify(shownCols)); } catch (e) { /* 무시 */ }
+  }
+
+  // 표에 담을 센서 종류. 응답의 sensors 원소가 갖는 type 값으로 거른다(#9).
+  // "all" 이면 응답에 실린 원소를 모두 쓴다. 고른 종류에 해당하지 않는 열은
+  // 아예 빼는데, 남겨 두면 값이 없는 "—" 열만 스무 개 넘게 늘어서기 때문이다.
+  // 기기 상태·설치 위치는 기상대(WSC11)가 내는 값이라 weather 에 딸려 간다.
+  var TYPE_KEY = "knssm-api-tester-type";
+  var TYPE_GROUPS = { weather: ["weather", "station"], soil: ["soil"] };
+  var sensorType = "all";
+  try { sensorType = localStorage.getItem(TYPE_KEY) || "all"; } catch (e) { /* 무시 */ }
+  if (!TYPE_GROUPS[sensorType]) sensorType = "all";
+  typeSelect.value = sensorType;
+
+  function typeAllows(sensor) {
+    return sensorType === "all" || sensor.type === sensorType;
+  }
+  function groupAllows(group) {
+    return sensorType === "all" || TYPE_GROUPS[sensorType].indexOf(group) !== -1;
+  }
+
+  typeSelect.addEventListener("change", function () {
+    sensorType = typeSelect.value;
+    try { localStorage.setItem(TYPE_KEY, sensorType); } catch (e) { /* 무시 */ }
+    render();
+  });
+
+  // 시각 표시: "utc"는 응답 원문(Z 표기) 그대로, "local"은 브라우저 타임존,
+  // "device"는 응답의 device_time_zone(IANA 타임존) 기준으로 변환.
+  var TIME_KEY = "knssm-api-tester-time";
+  var timeMode = "utc";
+  try { timeMode = localStorage.getItem(TIME_KEY) || "utc"; } catch (e) { /* 무시 */ }
+  if (timeMode !== "utc" && timeMode !== "local" && timeMode !== "device") timeMode = "utc";
+
+  function t(key) {
+    var v = STR[lang][key];
+    return v !== undefined ? v : (STR.en[key] !== undefined ? STR.en[key] : key);
+  }
+  function fmt(key, vars) {
+    return t(key).replace(/\{(\w+)\}/g, function (m, name) {
+      return vars[name] !== undefined ? vars[name] : m;
+    });
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t("title");
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+    }
+    var phNodes = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var j = 0; j < phNodes.length; j++) {
+      phNodes[j].placeholder = t(phNodes[j].getAttribute("data-i18n-placeholder"));
+    }
+    $("viewGroup").setAttribute("aria-label", t("aria.view"));
+    $("headerGroup").setAttribute("aria-label", t("aria.header"));
+    $("endpointGroup").setAttribute("aria-label", t("label.endpoint"));
+    $("helpBtn").setAttribute("aria-label", t("btn.help"));
+    $("helpBtn").title = t("btn.help");
+    if (!$("helpOverlay").hidden) renderHelp();  // 열려 있는 시트도 새 언어로
+    $("langEn").classList.toggle("active", lang === "en");
+    $("langKo").classList.toggle("active", lang === "ko");
+    $("timeGroup").setAttribute("aria-label", t("aria.time"));
+    $("headFields").classList.toggle("active", headerMode === "field");
+    $("headLabels").classList.toggle("active", headerMode === "label");
+    $("colsAll").textContent = t("cols.all");
+    $("colsNone").textContent = t("cols.none");
+    if (!$("colsOverlay").hidden) renderCols();  // 열려 있는 팝업도 새 언어로
+    syncTimeUI();
+    render();         // 표 헤더도 새 언어로 다시 그린다.
+    updatePreview();  // 미리보기의 안내 문구도 새 언어로 갱신한다.
+  }
+
+  function setLang(next) {
+    lang = next;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* 무시 */ }
+    applyLang();
+  }
+  $("langEn").addEventListener("click", function () { setLang("en"); });
+  $("langKo").addEventListener("click", function () { setLang("ko"); });
+
+  // ── 입력값 저장/복원 (localStorage) ─────────────────────────────
+  var FIELDS = ["baseUrl", "apiKey", "deviceId",
+                "fromInput", "toInput", "limitInput"];
+  var LS_KEY = "knssm-api-tester";
+  var endpoint = "history";
+
+  function saveFields() {
+    try {
+      var data = {};
+      FIELDS.forEach(function (id) { data[id] = $(id).value; });
+      data.endpoint = endpoint;
+      localStorage.setItem(LS_KEY, JSON.stringify(data));
+    } catch (e) { /* 저장 불가 환경은 무시 */ }
+  }
+  function restoreFields() {
+    try {
+      var data = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+      FIELDS.forEach(function (id) {
+        if (data[id] !== undefined && data[id] !== "") $(id).value = data[id];
+      });
+      if (data.endpoint === "current" || data.endpoint === "history") {
+        endpoint = data.endpoint;
+      }
+    } catch (e) { /* 무시 */ }
+  }
+  restoreFields();
+
+  // from 기본값: 오늘 00:00 (저장된 값이 없을 때만)
+  if (!$("fromInput").value) {
+    var now = new Date();
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    $("fromInput").value = now.getFullYear() + "-" + pad(now.getMonth() + 1) +
+      "-" + pad(now.getDate()) + "T00:00:00";
+  }
+
+  // ── 엔드포인트 토글 ─────────────────────────────────────────────
+  function syncEndpointUI() {
+    $("epCurrent").classList.toggle("active", endpoint === "current");
+    $("epHistory").classList.toggle("active", endpoint === "history");
+    $("historyParams").style.display = endpoint === "history" ? "" : "none";
+  }
+  function setEndpoint(mode) {
+    endpoint = mode;
+    syncEndpointUI();
+    updatePreview();
+  }
+  $("epCurrent").addEventListener("click", function () { setEndpoint("current"); });
+  $("epHistory").addEventListener("click", function () { setEndpoint("history"); });
+  syncEndpointUI();
+
+  // ── 요청 URL 조립 ───────────────────────────────────────────────
+  function toUtcIso(localValue) {
+    // datetime-local 값(브라우저 로컬 시각)을 UTC Z 표기로 변환한다.
+    var d = new Date(localValue);
+    if (isNaN(d.getTime())) return null;
+    return d.toISOString().replace(/\.\d{3}Z$/, "Z");
+  }
+
+  function buildUrl() {
+    var base = $("baseUrl").value.trim().replace(/\/+$/, "");
+    var deviceId = $("deviceId").value.trim();
+    if (!base) throw new Error(t("err.needBase"));
+    if (!deviceId) throw new Error(t("err.needDevice"));
+
+    var url = base + "/v1/devices/" + encodeURIComponent(deviceId) + "/sensors";
+    if (endpoint !== "history") return url;
+
+    url += "/history";
+    var params = [];
+    var fromVal = $("fromInput").value;
+    if (!fromVal) throw new Error(t("err.needFrom"));
+    var fromIso = toUtcIso(fromVal);
+    if (!fromIso) throw new Error(t("err.badFrom"));
+    params.push("from=" + encodeURIComponent(fromIso));
+
+    if ($("toInput").value) {
+      var toIso = toUtcIso($("toInput").value);
+      if (!toIso) throw new Error(t("err.badTo"));
+      params.push("to=" + encodeURIComponent(toIso));
+    }
+    if ($("limitInput").value) params.push("limit=" + encodeURIComponent($("limitInput").value));
+    return url + "?" + params.join("&");
+  }
+
+  // ── 요청 URL 실시간 미리보기 ────────────────────────────────────
+  function updatePreview() {
+    var el = $("requestLine");
+    el.style.display = "block";
+    try {
+      el.textContent = "GET " + buildUrl();
+      el.classList.remove("invalid");
+    } catch (e) {
+      el.textContent = e.message;
+      el.classList.add("invalid");
+    }
+  }
+  form.addEventListener("input", updatePreview);
+
+  // ── 요청 전송 ───────────────────────────────────────────────────
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    saveFields();
+
+    var url;
+    try {
+      url = buildUrl();
+    } catch (e) {
+      showStatus(null, e.message, null);
+      return;
+    }
+
+    var apiKey = $("apiKey").value.trim();
+    $("sendBtn").disabled = true;
+    showStatus(null, t("status.requesting"), null);
+
+    var started = performance.now();
+    fetch(url, { headers: apiKey ? { "X-API-Key": apiKey } : {} })
+      .then(function (res) {
+        return res.text().then(function (text) {
+          var json = null;
+          try { json = JSON.parse(text); } catch (e) { /* JSON이 아닌 응답 */ }
+          lastResponse = {
+            status: res.status,
+            ok: res.ok,
+            json: json,
+            rawText: text,
+            elapsedMs: Math.round(performance.now() - started)
+          };
+          showStatus(res.status, res.ok ? t("status.ok") : t("status.fail"),
+                     lastResponse.elapsedMs);
+          render();
+        });
+      })
+      .catch(function (err) {
+        lastResponse = null;
+        showStatus(null, fmt("err.fetch", { msg: err.message }), null);
+        $("resultCard").style.display = "none";
+      })
+      .finally(function () { $("sendBtn").disabled = false; });
+  });
+
+  function showStatus(status, message, elapsedMs) {
+    var el = $("statusLine");
+    el.style.display = "block";
+    el.innerHTML = "";
+    if (status !== null) {
+      var badge = document.createElement("span");
+      badge.className = "badge " + (status >= 200 && status < 300 ? "ok" : "err");
+      badge.textContent = "HTTP " + status;
+      el.appendChild(badge);
+    }
+    var text = message;
+    if (elapsedMs !== null && elapsedMs !== undefined) {
+      text += " · " + elapsedMs + "ms";
+    }
+    el.appendChild(document.createTextNode(text));
+  }
+
+  // ── 표시 형식 전환 ──────────────────────────────────────────────
+  $("viewTable").addEventListener("click", function () { setView("table"); });
+  $("viewJson").addEventListener("click", function () { setView("json"); });
+  function setView(mode) {
+    viewMode = mode;
+    $("viewTable").classList.toggle("active", mode === "table");
+    $("viewJson").classList.toggle("active", mode === "json");
+    // 헤더 표기·시각 표시 토글은 표에만 적용되므로 JSON 보기에서는 숨긴다.
+    // 표시할 열 버튼은 표와 함께 render() 가 붙였다 뗀다.
+    $("headerGroup").style.display = mode === "table" ? "" : "none";
+    $("timeGroup").style.display = mode === "table" ? "" : "none";
+    render();
+  }
+
+  // ── 표 헤더 표기 전환 ───────────────────────────────────────────
+  $("headFields").addEventListener("click", function () { setHeaderMode("field"); });
+  $("headLabels").addEventListener("click", function () { setHeaderMode("label"); });
+  function setHeaderMode(mode) {
+    headerMode = mode;
+    try { localStorage.setItem(HEADER_KEY, mode); } catch (e) { /* 무시 */ }
+    $("headFields").classList.toggle("active", mode === "field");
+    $("headLabels").classList.toggle("active", mode === "label");
+    render();
+  }
+
+  // ── 시각 표시 전환 ──────────────────────────────────────────────
+  $("timeUtc").addEventListener("click", function () { setTimeMode("utc"); });
+  $("timeLocal").addEventListener("click", function () { setTimeMode("local"); });
+  $("timeDevice").addEventListener("click", function () { setTimeMode("device"); });
+  function syncTimeUI() {
+    $("timeUtc").classList.toggle("active", timeMode === "utc");
+    $("timeLocal").classList.toggle("active", timeMode === "local");
+    $("timeDevice").classList.toggle("active", timeMode === "device");
+  }
+  function setTimeMode(mode) {
+    timeMode = mode;
+    try { localStorage.setItem(TIME_KEY, mode); } catch (e) { /* 무시 */ }
+    syncTimeUI();
+    render();
+  }
+
+  // 시각 값을 갖는 응답 필드 — 시각 표시 토글의 적용 대상.
+  var TIME_FIELDS = { observed_at: true, from: true, to: true };
+
+  function formatTime(v) {
+    // UTC 모드는 응답 원문(Z 표기)을 그대로 보여준다. Local 모드는 브라우저
+    // 타임존, Device time 모드는 응답의 device_time_zone(IANA 타임존) 기준의
+    // RFC 3339 표기(오프셋 포함)로 변환한다. 타임존 정보가 없거나 변환이
+    // 불가능하면 원문을 유지한다.
+    if (timeMode === "utc" || v === null || v === undefined) return v;
+    var tz;
+    if (timeMode === "device") {
+      tz = lastResponse && lastResponse.json && lastResponse.json.device_time_zone;
+      if (!tz) return v;
+    }
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return v;
+    try {
+      var opts = {
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hourCycle: "h23",
+        timeZoneName: "longOffset"
+      };
+      if (tz) opts.timeZone = tz;  // 미지정이면 브라우저 타임존(Local)
+      var parts = new Intl.DateTimeFormat("en-CA", opts).formatToParts(d);
+      var p = {};
+      parts.forEach(function (item) { p[item.type] = item.value; });
+      // timeZoneName은 "GMT+09:00" 형태. "GMT"뿐이면 +00:00 이다.
+      var offset = p.timeZoneName.replace("GMT", "") || "+00:00";
+      return p.year + "-" + p.month + "-" + p.day +
+        "T" + p.hour + ":" + p.minute + ":" + p.second + offset;
+    } catch (e) {
+      return v;  // 브라우저가 모르는 타임존 이름 등
+    }
+  }
+
+  function headerText(fieldName, labelKey) {
+    // 밑줄 뒤에 폭 0 공백을 넣어, 긴 필드명이 열 안에서 접힐 수 있게 하고,
+    // 괄호 보충(단위, 시각 기준)은 항상 다음 줄로 내린다.
+    var text = headerMode === "field" ? fieldName : t(labelKey);
+    if (headerMode === "label" && TIME_FIELDS[fieldName]) {
+      var basis = timeMode === "utc" ? "UTC" : (timeMode === "local" ? "Local" : "Device time");
+      text += " (" + basis + ")";
+    }
+    return text.replace(/_/g, "_\u200B").replace(/\s*\(/g, "\n(");
+  }
+
+  // ── 결과 렌더링 ─────────────────────────────────────────────────
+  // [응답 필드 키(필드명 모드 헤더 겸용), 라벨 헤더의 i18n 키, 센서 소속]
+  // 서버는 물리 센서 하나를 sensors 원소 하나로 보내지만(#9), 표에서는 한
+  // 관측을 한 행으로 보는 편이 시간에 따른 변화를 읽기 좋으므로 flattenRow()
+  // 가 원소들을 한 행으로 합친다. 소속은 표시할 열 선택 팝업이 열을 묶고
+  // 고르는 기준이며, 응답의 type 과는 별개다. 기존 스펙 필드인 temperature 와
+  // humidity 는 기상대가 원천이라 기상에 속한다. 기기 상태와 설치 위치는
+  // 응답에서는 기상 원소에 들어 있지만, 관측값과 성격이 달라 화면에서는
+  // station 이라는 별도 소속으로 묶었다.
+  var SENSOR_COLS = [
+    ["temperature", "col.temp", "weather"],
+    ["humidity", "col.humid", "weather"],
+    ["soil_temperature", "col.soilTemp", "soil"],
+    ["soil_humidity", "col.soilHumid", "soil"],
+    ["ec", "col.ec", "soil"],
+    ["vwc", "col.vwc", "soil"],
+    ["raw", "col.raw", "soil"],
+    ["absolute_humidity", "col.absHumid", "weather"],
+    ["dew_point", "col.dewPoint", "weather"],
+    ["air_pressure_absolute", "col.apAbs", "weather"],
+    ["air_pressure_relative", "col.apRel", "weather"],
+    ["wind_speed", "col.windSpeed", "weather"],
+    ["wind_direction", "col.windDir", "weather"],
+    ["solar_irradiance", "col.irradiance", "weather"],
+    ["precipitation", "col.precip", "weather"],
+    ["brightness_north", "col.brightN", "weather"],
+    ["brightness_east", "col.brightE", "weather"],
+    ["brightness_south", "col.brightS", "weather"],
+    ["brightness_west", "col.brightW", "weather"],
+    ["twilight", "col.twilight", "weather"],
+    ["internal_temperature", "col.inTemp", "station"],
+    ["sensor_status", "col.status", "station"],
+    ["gps_longitude", "col.gpsLong", "station"],
+    ["gps_latitude", "col.gpsLat", "station"],
+    ["elevation_angle", "col.elev", "station"],
+    ["geographic_direction", "col.geoDir", "station"]
+  ];
+
+  function render() {
+    if (!lastResponse) return;
+    var card = $("resultCard");
+    var body = $("resultBody");
+    card.style.display = "block";
+    body.innerHTML = "";
+
+    var json = lastResponse.json;
+    // 표 위의 도구 줄은 표를 그리는 경로에서만 다시 켠다.
+    typeBox.hidden = true;
+    colsBtn.hidden = true;
+
+    // JSON이 아닌 응답(프록시 오류 페이지 등)은 원문 그대로 보여준다.
+    if (json === null) {
+      var pre0 = document.createElement("pre");
+      pre0.textContent = lastResponse.rawText || t("emptyBody");
+      body.appendChild(pre0);
+      return;
+    }
+
+    // 오류 봉투: {request_id, error: {code, message}}
+    if (!lastResponse.ok && json.error) {
+      var box = document.createElement("div");
+      box.className = "error-box";
+      var strong = document.createElement("strong");
+      strong.textContent = json.error.code + ": ";
+      box.appendChild(strong);
+      box.appendChild(document.createTextNode(json.error.message || ""));
+      if (json.request_id) {
+        var rid = document.createElement("div");
+        rid.className = "rid";
+        rid.textContent = "request_id: " + json.request_id;
+        box.appendChild(rid);
+      }
+      body.appendChild(box);
+      if (viewMode === "json") body.appendChild(makeJsonPre(json));
+      return;
+    }
+
+    // 봉투 없는 오류 JSON(잘못된 Base URL 등) — 표로 만들 수 없으니 원문을 보여준다.
+    if (!lastResponse.ok) {
+      body.appendChild(makeJsonPre(json));
+      return;
+    }
+
+    if (viewMode === "json") {
+      body.appendChild(makeJsonPre(json));
+      return;
+    }
+
+    // ── 표 형식 ──
+    // 고른 종류의 값이 하나도 없는 관측은 행을 만들지 않는다 — 시각만 있고
+    // 나머지가 전부 "—" 인 행이 늘어서는 대신 "표시할 데이터 없음" 을 띄운다.
+    var rows = [];
+    function addRow(observedAt, sensors) {
+      var row = flattenRow(observedAt, sensors);
+      if (Object.keys(row).length > 1) rows.push(row);
+    }
+    if (Array.isArray(json.readings)) {
+      // 이력: reading 하나가 행 하나다.
+      json.readings.forEach(function (r) { addRow(r.observed_at, r.sensors); });
+    } else if (Array.isArray(json.sensors)) {
+      // 현재값
+      addRow(json.observed_at, json.sensors);
+    }
+
+    // 표 보기에서는 응답 봉투(장비·타임존·구간·건수)도 별도의 표로 보여준다.
+    body.appendChild(buildMetaTable(json));
+
+    if (rows.length === 0) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = t("empty");
+      body.appendChild(empty);
+      return;
+    }
+
+    // 도구 줄은 설정 대상인 표 바로 위 오른쪽에 둔다.
+    var tools = document.createElement("div");
+    tools.className = "table-tools";
+    typeBox.hidden = false;
+    colsBtn.hidden = false;
+    tools.appendChild(typeBox);
+    tools.appendChild(colsBtn);
+    body.appendChild(tools);
+
+    var wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    var table = document.createElement("table");
+
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    // 관측 시각은 늘 남기고, 센서 열은 고른 종류에 속하면서 켜져 있는 것만
+    // 고른다.
+    var cols = [["observed_at", "col.observed"]].concat(
+      SENSOR_COLS.filter(function (c) { return groupAllows(c[2]) && isShown(c[0]); })
+    );
+    cols.forEach(function (c) {
+      var th = document.createElement("th");
+      th.textContent = headerText(c[0], c[1]);
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    rows.forEach(function (row) {
+      var tr = document.createElement("tr");
+      cols.forEach(function (c) {
+        var td = document.createElement("td");
+        var v = row[c[0]];
+        if (TIME_FIELDS[c[0]]) v = formatTime(v);
+        if (v === null || v === undefined) {
+          td.textContent = "—";
+          td.className = "null";
+        } else {
+          td.textContent = String(v);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    body.appendChild(wrap);
+  }
+
+  // 한 관측의 센서 원소들을 한 행으로 합친다. 원소마다 값 필드 이름이 겹치지
+  // 않으므로 합쳐도 값이 덮이지 않는다. type 과 model 은 원소마다 있어서 서로
+  // 덮어쓰게 되므로 표에서는 뺀다 — 어느 센서가 낸 값인지는 열 묶음이 이미
+  // 보여 주고, 원문은 JSON 보기에서 확인할 수 있다.
+  function flattenRow(observedAt, sensors) {
+    var row = { observed_at: observedAt };
+    (sensors || []).forEach(function (sensor) {
+      if (!typeAllows(sensor)) return;
+      Object.keys(sensor).forEach(function (key) {
+        if (key !== "type" && key !== "model") row[key] = sensor[key];
+      });
+    });
+    return row;
+  }
+
+  function buildMetaTable(json) {
+    // [필드명 헤더, 라벨 헤더의 i18n 키, 값]
+    var fields = [];
+    if (json.device !== undefined) fields.push(["device", "metaCol.device", json.device]);
+    if (json.device_time_zone !== undefined) fields.push(["device_time_zone", "metaCol.tz", json.device_time_zone]);
+    if (Array.isArray(json.readings)) {
+      fields.push(["from", "metaCol.from", formatTime(json.from)]);
+      fields.push(["to", "metaCol.to", formatTime(json.to)]);
+      fields.push(["count", "metaCol.count", json.count]);
+      fields.push(["truncated", "metaCol.truncated", json.truncated]);
+    } else {
+      fields.push(["observed_at", "metaCol.observed", formatTime(json.observed_at)]);
+    }
+
+    var wrap = document.createElement("div");
+    wrap.className = "table-wrap meta-table";
+    var table = document.createElement("table");
+
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    var valueRow = document.createElement("tr");
+    fields.forEach(function (f) {
+      var th = document.createElement("th");
+      th.textContent = headerText(f[0], f[1]);
+      headRow.appendChild(th);
+
+      var td = document.createElement("td");
+      var v = f[2];
+      if (v === null || v === undefined) {
+        td.textContent = "—";
+        td.className = "null";
+      } else {
+        td.textContent = String(v);
+      }
+      valueRow.appendChild(td);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    tbody.appendChild(valueRow);
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    return wrap;
+  }
+
+  function makeJsonPre(json) {
+    var pre = document.createElement("pre");
+    pre.textContent = JSON.stringify(json, null, 2);
+    return pre;
+  }
+
+  // ── 표시할 열 선택 팝업 ────────────────────────────────────────
+  // 센서 그룹마다 상자를 하나씩 만들고, 맨 위에 그룹 전체를 한 번에 켜고 끄는
+  // 체크박스를, 그 아래에 열 하나하나의 체크박스를 둔다. 그룹 체크박스는 일부만
+  // 켜져 있을 때 indeterminate 로 표시해 "전부"와 "일부"를 구분한다.
+  var COL_GROUPS = [
+    { key: "weather", labelKey: "cols.weather" },
+    { key: "soil", labelKey: "cols.soil" },
+    { key: "station", labelKey: "cols.station" }
+  ];
+
+  function applyCols() {
+    saveCols();
+    render();
+  }
+
+  function makeRow(labelText, fieldName, checked, onChange) {
+    var row = document.createElement("label");
+    row.className = "cols-row" + (fieldName ? "" : " group");
+
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = checked;
+    box.addEventListener("change", function () { onChange(box.checked); });
+    row.appendChild(box);
+
+    var text = document.createElement("span");
+    text.textContent = labelText;
+    row.appendChild(text);
+
+    if (fieldName) {
+      var name = document.createElement("span");
+      name.className = "field-name";
+      name.textContent = fieldName;
+      row.appendChild(name);
+    }
+    return { row: row, box: box };
+  }
+
+  function renderCols() {
+    $("colsTitle").textContent = t("cols.title");
+    $("colsNote").textContent = t("cols.note");
+
+    var box = $("colsGroups");
+    box.innerHTML = "";
+
+    COL_GROUPS.forEach(function (group) {
+      var fields = SENSOR_COLS.filter(function (c) { return c[2] === group.key; });
+      var wrap = document.createElement("div");
+      wrap.className = "cols-group";
+
+      var groupRow = makeRow(t(group.labelKey), null, false, function () {
+        // 하나라도 꺼져 있으면 전부 켜고, 전부 켜져 있으면 전부 끈다.
+        var next = fields.some(function (c) { return !isShown(c[0]); });
+        fields.forEach(function (c) { shownCols[c[0]] = next; });
+        applyCols();
+        renderCols();
+      });
+      wrap.appendChild(groupRow.row);
+
+      function syncGroupBox() {
+        var on = fields.filter(function (c) { return isShown(c[0]); }).length;
+        groupRow.box.checked = on === fields.length;
+        groupRow.box.indeterminate = on > 0 && on < fields.length;
+      }
+
+      // 세부 항목은 그룹 줄과 달리 두 열로 배치한다.
+      var items = document.createElement("div");
+      items.className = "cols-items";
+      fields.forEach(function (c) {
+        var item = makeRow(t(c[1]), c[0], isShown(c[0]), function (checked) {
+          shownCols[c[0]] = checked;
+          syncGroupBox();
+          applyCols();
+        });
+        items.appendChild(item.row);
+      });
+      wrap.appendChild(items);
+
+      syncGroupBox();
+      box.appendChild(wrap);
+    });
+  }
+
+  function setAllCols(value) {
+    SENSOR_COLS.forEach(function (c) { shownCols[c[0]] = value; });
+    applyCols();
+    renderCols();
+  }
+  $("colsAll").addEventListener("click", function () { setAllCols(true); });
+  $("colsNone").addEventListener("click", function () { setAllCols(false); });
+
+  function closeCols() { $("colsOverlay").hidden = true; }
+  colsBtn.addEventListener("click", function () {
+    renderCols();
+    $("colsOverlay").hidden = false;
+  });
+  $("colsClose").addEventListener("click", closeCols);
+  $("colsOverlay").addEventListener("click", function (ev) {
+    if (ev.target === this) closeCols();  // 패널 바깥(배경) 클릭 시 닫기
+  });
+
+  // ── 도움말: 스모크 테스트 시트 ──────────────────────────────────
+  // smoke-tests/*.yml 의 항목·기대값 요약. 스펙이 바뀌면 여기도 함께 고친다.
+  var SMOKE_TESTS = [
+    { no: "01",
+      name: { en: "Latest sensor values", ko: "최신 센서값" },
+      req: "GET /v1/devices/{id}/sensors",
+      expected: "200",
+      checks: {
+        en: "Envelope has device, device_time_zone, observed_at, sensors[], and observed_at ends with Z. The sensors array holds one element per physical sensor, so it has one or two of them, each tagged with type (\"weather\" or \"soil\") and model. The weather element carries 21 fields — air temperature and humidity, dew point, pressure, wind, irradiance and precipitation, brightness and twilight, the station's internal temperature and status bits, and its GPS position and orientation. The soil element carries 5. A device without a weather station has no weather element at all, which is not the same as null values. sensor_id is gone, and of the identity meta only model is returned. With no data, observed_at=null and sensors=[] is normal.",
+        ko: "응답 공통 필드로 device, device_time_zone, observed_at, sensors[] 가 있어야 하고, observed_at 은 Z 로 끝납니다. sensors 배열은 물리 센서 하나를 원소 하나로 담으므로 원소가 1~2개이며, 원소마다 type(\"weather\" 또는 \"soil\")과 model 이 붙습니다. 기상 원소는 21개 필드를 담습니다. 기온과 습도, 이슬점, 기압, 바람, 일사량과 강수 상태, 조도와 박명, 기기 내부 온도와 상태 비트, GPS 위치와 자세가 여기에 들어갑니다. 토양 원소는 5개입니다. 기상대가 없는 장비는 weather 원소 자체가 없으며, 값이 null 로 오는 것과 다릅니다. sensor_id 는 없고, 센서 식별 메타 가운데 model 만 내보냅니다. 관측이 없으면 observed_at=null, sensors=[] 가 정상입니다."
+      } },
+    { no: "02",
+      name: { en: "Sensor history", ko: "센서 이력" },
+      req: "GET /v1/devices/{id}/sensors/history?from=2026-09-01T00:00:00Z&limit=100",
+      expected: "200",
+      checks: {
+        en: "from and to in the envelope end with Z, count equals the length of readings, truncated is a boolean. observed_at values are ascending with no duplicates — the server removes republished observations.",
+        ko: "응답 공통 필드의 from/to 는 Z 로 끝나고, count 는 readings 길이와 같으며, truncated 는 boolean 입니다. observed_at 은 오름차순이고 중복이 없어야 합니다. 재발행 중복은 서버가 제거합니다."
+      } },
+    { no: "03",
+      name: { en: "Auth: no key", ko: "인증: 키 없음" },
+      req: "GET /v1/devices/{id}/sensors",
+      expected: "401 UNAUTHORIZED",
+      checks: {
+        en: "Sent without the X-API-Key header. The same 401 envelope must come back regardless of the reason (missing, unregistered, revoked, expired) — a distinguishable reason is a bug.",
+        ko: "X-API-Key 헤더 없이 요청합니다. 사유(없음, 미등록, 폐기, 만료)와 무관하게 동일한 401 응답이 와야 하며, 응답으로 사유가 구분되면 버그입니다."
+      } },
+    { no: "04",
+      name: { en: "Auth: wrong key", ko: "인증: 잘못된 키" },
+      req: "GET /v1/devices/{id}/sensors",
+      expected: "401 UNAUTHORIZED",
+      checks: {
+        en: "Sent with an unregistered X-API-Key value. The envelope must be identical to the no-key case.",
+        ko: "미등록 X-API-Key 값으로 요청합니다. 키 없음의 경우와 동일한 응답이 와야 합니다."
+      } },
+    { no: "05",
+      name: { en: "Unknown device", ko: "없는 장비" },
+      req: "GET /v1/devices/KSS9999999/sensors",
+      expected: "404 DEVICE_NOT_FOUND",
+      checks: {
+        en: "Unknown devices and devices belonging to another org must get the same 404 — device existence must not leak.",
+        ko: "없는 장비와 다른 소속(org)의 장비는 같은 404 로 응답해야 합니다. 장비의 존재 여부가 새어 나가면 안 됩니다."
+      } },
+    { no: "06",
+      name: { en: "Route typo", ko: "경로 오타" },
+      req: "GET /v1/devicez/{id}/sensors",
+      expected: "404 NOT_FOUND",
+      checks: {
+        en: "A typo in the path returns code NOT_FOUND, distinguished from the device-absence code DEVICE_NOT_FOUND.",
+        ko: "경로 오타는 NOT_FOUND 코드로 응답하여, 장비 부재(DEVICE_NOT_FOUND)와 구분되어야 합니다."
+      } },
+    { no: "07",
+      name: { en: "History: from later than to", ko: "이력: from이 to보다 늦음" },
+      req: "GET .../sensors/history?from=2026-08-02T00:00:00Z&to=2026-08-01T00:00:00Z",
+      expected: "400 BAD_REQUEST",
+      checks: {
+        en: "A range whose 'from' is later than 'to' is rejected.",
+        ko: "from 이 to 보다 늦은 구간은 거부됩니다."
+      } },
+    { no: "08",
+      name: { en: "History: missing from", ko: "이력: from 누락" },
+      req: "GET /v1/devices/{id}/sensors/history",
+      expected: "400 BAD_REQUEST",
+      checks: {
+        en: "A missing required parameter returns 400 BAD_REQUEST — FastAPI's default 422 leaking through is a bug.",
+        ko: "필수 파라미터가 없으면 400 BAD_REQUEST 로 응답해야 하며, FastAPI 기본값인 422 가 새어 나오면 버그입니다."
+      } },
+    { no: "09",
+      name: { en: "No-consent device", ko: "비동의 장비" },
+      req: "GET /v1/devices/{no-consent-id}/sensors",
+      expected: "403 CONSENT_REQUIRED",
+      checks: {
+        en: "A device that has not consented to data sharing (pia_state≠1) is rejected. Skip this test when the org has no such device.",
+        ko: "데이터 제공에 동의하지 않은(pia_state≠1) 장비는 거부됩니다. 그런 장비가 org 에 없으면 이 항목은 생략합니다."
+      } },
+    { no: "10",
+      name: { en: "History: from without offset", ko: "이력: 오프셋 없는 from" },
+      req: "GET .../sensors/history?from=2026-08-01T00:00:00",
+      expected: "400 BAD_REQUEST",
+      checks: {
+        en: "A 'from' without a UTC offset is rejected, and the error message contains \"offset\".",
+        ko: "오프셋 없는 from 은 거부되고, 오류 메시지에 \"offset\" 이 포함됩니다."
+      } }
+  ];
+
+  function renderHelp() {
+    $("helpTitle").textContent = t("help.title");
+    $("helpNote").textContent = t("help.note");
+
+    var table = $("helpTable");
+    table.innerHTML = "";
+
+    var thead = document.createElement("thead");
+    var headRow = document.createElement("tr");
+    ["help.no", "help.item", "help.request", "help.expected", "help.checks"]
+      .forEach(function (key) {
+        var th = document.createElement("th");
+        th.textContent = t(key);
+        headRow.appendChild(th);
+      });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    var tbody = document.createElement("tbody");
+    SMOKE_TESTS.forEach(function (row) {
+      var tr = document.createElement("tr");
+
+      var tdNo = document.createElement("td");
+      tdNo.className = "mono nowrap";
+      tdNo.textContent = row.no;
+      tr.appendChild(tdNo);
+
+      var tdName = document.createElement("td");
+      tdName.className = "nowrap";
+      tdName.textContent = row.name[lang];
+      tr.appendChild(tdName);
+
+      var tdReq = document.createElement("td");
+      tdReq.className = "mono";
+      tdReq.textContent = row.req;
+      tr.appendChild(tdReq);
+
+      var tdExp = document.createElement("td");
+      tdExp.className = "mono nowrap";
+      var expParts = row.expected.split(" ");
+      var status = parseInt(expParts[0], 10);
+      var badge = document.createElement("span");
+      badge.className = "badge " + (status >= 200 && status < 300 ? "ok" : "err");
+      badge.textContent = expParts[0];
+      tdExp.appendChild(badge);
+      if (expParts[1]) tdExp.appendChild(document.createTextNode(expParts[1]));
+      tr.appendChild(tdExp);
+
+      var tdChecks = document.createElement("td");
+      tdChecks.textContent = row.checks[lang];
+      tr.appendChild(tdChecks);
+
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+  }
+
+  function closeHelp() {
+    $("helpOverlay").hidden = true;
+  }
+  $("helpBtn").addEventListener("click", function () {
+    renderHelp();
+    $("helpOverlay").hidden = false;
+  });
+  $("helpClose").addEventListener("click", closeHelp);
+  $("helpOverlay").addEventListener("click", function (ev) {
+    if (ev.target === this) closeHelp();  // 패널 바깥(배경) 클릭 시 닫기
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    if (!$("colsOverlay").hidden) closeCols();
+    else if (!$("helpOverlay").hidden) closeHelp();
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+{
+  "info": {
+    "_postman_id": "6508d1fa-b987-45a3-bd70-abaed46ec730",
+    "name": "KNCO - Postman",
+    "description": "# KNCO - Postman\n\nEsta colección permite consultar los datos de los sensores KNCO: última lectura e historial de mediciones.\n\n## 1. Clave de acceso (Authorization)\n\nLa API Key no viene incluida por defecto.\n\n- Abre **Authorization** en la colección.\n- Presiona el ícono del ojo en **Value** para visualizar el contenido.\n- Reemplaza `ingresa-valor-API-Key` por la clave enviada y guarda los cambios.\n\nSolo necesitas hacerlo una vez para todas las consultas.\n\n## 2. Variables de la colección (Variables)\n\nSon valores globales, compartidos por todas las consultas. Encontrarás dos variables:\n\n- **base_url:** `https://knssm.signit.co.kr`. Es la dirección fija del servidor y no se debe modificar.\n- **device_id:** identificador del dispositivo que deseas consultar. Selecciona uno de los siguientes ID y guárdalo en esta variable.\n\n| Predio | device_id |\n| --- | --- |\n| INDEF | KSS25A0003 |\n| Las Nieves | KSS25A0008 |\n| Las Nieves | KSS25A0010 |\n| Laboratorio Quilamapu | KSS25A0007 |\n| Laboratorio Quilamapu | KSS25A0004 |\n| Los Peumos | KSS25A0002 |\n| Santa Rosa | KSS25A0001 |\n\nAl cambiar `device_id`, todas las consultas utilizarán automáticamente el dispositivo seleccionado.\n\n## 3. Parámetros de cada consulta (Params)\n\nSe configuran individualmente en cada consulta, sin afectar a las demás. En las consultas de historial puedes modificar:\n\n- **from:** fecha de inicio.\n- **to:** fecha de término, cuando corresponda.\n- **limit:** cantidad máxima de registros.\n\nLas fechas deben ingresarse en horario UTC.\n\nFinalmente, selecciona la consulta que necesitas y presiona **Send** para obtener los datos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "9544923"
+  },
+  "item": [
+    {
+      "name": "01 - Última lectura",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/devices/{{device_id}}/sensors",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "devices",
+            "{{device_id}}",
+            "sensors"
+          ]
+        },
+        "description": "# 01 - Última lectura\n\nPermite obtener la última medición disponible del dispositivo seleccionado.\n\n## Consulta\n\n**Método:** GET\n\n```text\n{{base_url}}/v1/devices/{{device_id}}/sensors\n```\n\n## Variables de la colección\n\n| Variable | Descripción |\n| --- | --- |\n| `base_url` | `https://knssm.signit.co.kr`. No modificar. |\n| `device_id` | ID del dispositivo que deseas consultar. Se cambia en **Variables** de la colección. |\n\n## Parámetros (Params)\n\nEsta consulta no requiere parámetros. No es necesario ingresar fechas ni un límite de registros.\n\n## Cómo realizar la consulta\n\n1. Verifica que la API Key esté ingresada en **Authorization** de la colección.\n2. Selecciona el dispositivo en **Variables > device_id**.\n3. Abre esta consulta y presiona **Send**.\n\n## Ejemplo\n\nÚltima lectura del dispositivo de Santa Rosa (`KSS25A0001`):\n\n```text\nhttps://knssm.signit.co.kr/v1/devices/KSS25A0001/sensors\n```\n\n## Resultado esperado\n\nLa última medición disponible del dispositivo. La fecha y hora de la medición pueden ser anteriores al momento en que realizas la consulta. No necesariamente corresponde a una lectura en tiempo real."
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Historial desde una fecha",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/devices/{{device_id}}/sensors/history?from=2026-11-16T03:00:00Z&limit=10000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "devices",
+            "{{device_id}}",
+            "sensors",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-11-16T03:00:00Z",
+              "description": "Inicio obligatorio en UTC: este ejemplo corresponde al 16/11/2026 a las 00:00 de Chile continental."
+            },
+            {
+              "key": "limit",
+              "value": "10000",
+              "description": "Máximo de registros. Valor predeterminado de la API: 1000; máximo admitido: 10000."
+            }
+          ]
+        },
+        "description": "# 02 - Historial desde una fecha\n\nPermite consultar el historial de mediciones de un dispositivo desde una fecha y hora de inicio hasta el momento actual, sujeto al límite de registros.\n\n## Consulta\n\n**Método:** GET\n\n```text\n{{base_url}}/v1/devices/{{device_id}}/sensors/history\n```\n\n## Variables de la colección\n\n| Variable | Descripción |\n| --- | --- |\n| `base_url` | `https://knssm.signit.co.kr`. No modificar. |\n| `device_id` | ID del dispositivo. Se cambia en **Variables** de la colección. |\n\n## Parámetros (Params)\n\n| Parámetro | Descripción | Ejemplo |\n| --- | --- | --- |\n| `from` | Fecha y hora de inicio en UTC. Obligatorio. | `2026-11-16T03:00:00Z` |\n| `limit` | Cantidad máxima de registros. Opcional. Predeterminado: 1000; máximo: 10000. | `10000` |\n\nEsta consulta no utiliza `to` (fecha de término).\n\n## Cómo realizar la consulta\n\n1. Verifica que la API Key esté ingresada en **Authorization** de la colección.\n2. Selecciona el dispositivo en **Variables > device_id**.\n3. En **Params**, modifica `from` y, si lo necesitas, `limit`.\n4. Presiona **Send**.\n\n## Formato de fecha\n\nUsa el formato `AAAA-MM-DDTHH:mm:ssZ`. La letra `Z` indica horario UTC.\n\nPor ejemplo, el 16/11/2026 a las 00:00 en Chile continental (UTC-3 en esa fecha) corresponde a `2026-11-16T03:00:00Z`.\n\n## Ejemplo\n\nHistorial de Santa Rosa (`KSS25A0001`) desde el 16/11/2026 a las 00:00 de Chile, con un máximo de 10000 registros:\n\n```text\nhttps://knssm.signit.co.kr/v1/devices/KSS25A0001/sensors/history?from=2026-11-16T03:00:00Z&limit=10000\n```\n\n## Resultado esperado\n\nMediciones disponibles desde la fecha indicada, hasta el límite solicitado. Si la respuesta indica `truncated: true`, utiliza la consulta **03 - Historial entre dos fechas** para recuperar los datos en períodos más cortos."
+      },
+      "response": []
+    },
+    {
+      "name": "03 - Historial entre dos fechas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v1/devices/{{device_id}}/sensors/history?from=2026-11-16T03:00:00Z&to=2026-11-17T03:00:00Z&limit=10000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "devices",
+            "{{device_id}}",
+            "sensors",
+            "history"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "2026-11-16T03:00:00Z",
+              "description": "Inicio obligatorio en UTC: este ejemplo corresponde al 16/11/2026 a las 00:00 de Chile continental."
+            },
+            {
+              "key": "to",
+              "value": "2026-11-17T03:00:00Z",
+              "description": "Fecha final activada en UTC. El ejemplo corresponde al 17/11/2026 a las 00:00 de Chile. Edita este valor en Params; debe ser posterior a from."
+            },
+            {
+              "key": "limit",
+              "value": "10000",
+              "description": "Máximo de registros. Valor predeterminado de la API: 1000; máximo admitido: 10000."
+            }
+          ]
+        },
+        "description": "# 03 - Historial entre dos fechas\n\nPermite consultar las mediciones de un dispositivo dentro de un período específico, indicando una fecha de inicio y una fecha de término.\n\n## Consulta\n\n**Método:** GET\n\n```text\n{{base_url}}/v1/devices/{{device_id}}/sensors/history\n```\n\n## Variables de la colección\n\n| Variable | Descripción |\n| --- | --- |\n| `base_url` | `https://knssm.signit.co.kr`. No modificar. |\n| `device_id` | ID del dispositivo. Se cambia en **Variables** de la colección. |\n\n## Parámetros (Params)\n\n| Parámetro | Descripción | Ejemplo |\n| --- | --- | --- |\n| `from` | Fecha y hora de inicio en UTC. Obligatorio. | `2026-11-16T03:00:00Z` |\n| `to` | Fecha y hora de término en UTC. Debe estar activado para esta consulta y ser posterior a `from`. | `2026-11-17T03:00:00Z` |\n| `limit` | Cantidad máxima de registros. Opcional. Predeterminado: 1000; máximo: 10000. | `10000` |\n\n## Cómo realizar la consulta\n\n1. Verifica que la API Key esté ingresada en **Authorization** de la colección.\n2. Selecciona el dispositivo en **Variables > device_id**.\n3. En **Params**, modifica `from` y `to`. Verifica que ambos estén activados.\n4. Ajusta `limit` si lo necesitas.\n5. Presiona **Send**.\n\n## Formato de fecha\n\nUsa el formato `AAAA-MM-DDTHH:mm:ssZ` en ambas fechas. La letra `Z` indica horario UTC.\n\nEl siguiente ejemplo corresponde a un período de 24 horas en Chile continental, que se encontraba en UTC-3 en esas fechas:\n\n| Fecha en Chile | Fecha en UTC |\n| --- | --- |\n| 16/11/2026 00:00 | `2026-11-16T03:00:00Z` |\n| 17/11/2026 00:00 | `2026-11-17T03:00:00Z` |\n\n## Ejemplo\n\nHistorial de Santa Rosa (`KSS25A0001`) para el período anterior, con un máximo de 10000 registros:\n\n```text\nhttps://knssm.signit.co.kr/v1/devices/KSS25A0001/sensors/history?from=2026-11-16T03:00:00Z&to=2026-11-17T03:00:00Z&limit=10000\n```\n\n## Resultado esperado\n\nMediciones disponibles dentro del período seleccionado, hasta el límite solicitado. Si la respuesta indica `truncated: true`, divide el período en intervalos más cortos y realiza nuevas consultas."
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "value",
+        "value": "ingresa-valor-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://knssm.signit.co.kr",
+      "type": "string"
+    },
+    {
+      "key": "device_id",
+      "value": "KSS25A0001",
+      "type": "string"
+    }
+  ]
+}
