@@ -461,7 +461,7 @@ Para facilitar las pruebas y el acceso a los datos, también se ha desarrollado 
 
 ### 4.1. Abrir el archivo e ingresar los datos
 
-1. Con conexión a Internet, se debe abrir [sensor-api-tester_v02.html](./sensor-api-tester_v02.html) con doble clic o desde el navegador. Si esta interfaz se guardó con el nombre `index.html`, se debe abrir ese archivo.
+1. Con conexión a Internet, se debe abrir [sensor-api-tester_v06.html](./sensor-api-tester_v06.html) con doble clic o desde el navegador. Si esta interfaz se guardó con el nombre `index.html`, se debe abrir ese archivo.
 2. Se debe mantener la **URL base** en `https://knssm.signit.co.kr`.
 3. Se debe ingresar la **API Key proporcionada**. La opción **Recordar clave en este navegador** permite conservarla para próximas consultas; es opcional.
 4. En **Estación / predio**, se debe seleccionar el dispositivo. La lista incluye los siete equipos indicados en esta guía; también permite ingresar otro identificador manualmente.
