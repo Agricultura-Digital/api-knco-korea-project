@@ -518,8 +518,8 @@ El campo `limit` admite de 1 a 10.000 registros. El valor inicial es **10.000**.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="50%"><a href="./imagenes/html01.png"><img src="./imagenes/html01.png" alt="Mapa satelital centrado en INDEF, con un marcador rojo y la opción Última lectura activa" width="350"></a><br><strong>Figura 18.</strong> Selección de INDEF en el mapa y consulta de la última lectura.</td>
-    <td align="center" valign="top" width="50%"><a href="./imagenes/html02.png"><img src="./imagenes/html02.png" alt="Historial de INDEF con fechas del 1 al 16 de diciembre y límite de 10.000 registros" width="350"></a><br><strong>Figura 19.</strong> Consulta del historial de INDEF para los últimos 15 días.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html01.PNG"><img src="./imagenes/html01.PNG" alt="Mapa satelital centrado en INDEF, con un marcador rojo y la opción Última lectura activa" width="350"></a><br><strong>Figura 18.</strong> Selección de INDEF en el mapa y consulta de la última lectura.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html02.PNG"><img src="./imagenes/html02.PNG" alt="Historial de INDEF con fechas del 1 al 16 de diciembre y límite de 10.000 registros" width="350"></a><br><strong>Figura 19.</strong> Consulta del historial de INDEF para los últimos 15 días.</td>
   </tr>
 </table>
 
@@ -547,8 +547,8 @@ En historiales largos, las filas se muestran a medida que se recorre la tabla. E
 
 <table>
   <tr>
-    <td align="center" valign="top" width="50%"><a href="./imagenes/html03.png"><img src="./imagenes/html03.png" alt="Gráfico con un punto y tabla de la última lectura de INDEF" width="350"></a><br><strong>Figura 20.</strong> Última lectura de humedad del suelo en INDEF (25 %).</td>
-    <td align="center" valign="top" width="50%"><a href="./imagenes/html04.png"><img src="./imagenes/html04.png" alt="Curva de humedad del suelo con intervalos sin datos y tabla de Las Nieves, equipo KSS25A0010" width="350"></a><br><strong>Figura 21.</strong> Historial de humedad del suelo en Las Nieves (KSS25A0010), con 1.375 lecturas.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html03.PNG"><img src="./imagenes/html03.PNG" alt="Gráfico con un punto y tabla de la última lectura de INDEF" width="350"></a><br><strong>Figura 20.</strong> Última lectura de humedad del suelo en INDEF (25 %).</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html04.PNG"><img src="./imagenes/html04.PNG" alt="Curva de humedad del suelo con intervalos sin datos y tabla de Las Nieves, equipo KSS25A0010" width="350"></a><br><strong>Figura 21.</strong> Historial de humedad del suelo en Las Nieves (KSS25A0010), con 1.375 lecturas.</td>
   </tr>
 </table>
 
