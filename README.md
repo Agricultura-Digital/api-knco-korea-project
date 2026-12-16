@@ -10,8 +10,9 @@ Se puede consultar la **última lectura**, el **historial desde una fecha** o el
 
 1. [Estaciones KNCO](#estaciones)
 
-   - [1.1. Estado de comunicación de la última semana](#comunicacion-semanal)
-   - [1.2. Estado actual de las estaciones](#estado-actual)
+   - [1.1. Ubicación de las estaciones en terreno](#ubicacion-estaciones)
+   - [1.2. Estado de comunicación de la última semana](#comunicacion-semanal)
+   - [1.3. Estado actual de las estaciones](#estado-actual)
 
 2. [Diccionario de la API](#diccionario-api)
 
@@ -77,6 +78,36 @@ Para observar el suelo se utiliza el **TEROS 11**, de METER Group. Este sensor s
 La ubicación de los equipos en terreno se puede revisar en los mapas de [INDEF](./imagenes/knco_indef.png), [Las Nieves](./imagenes/knco_las_nieves.png), [Los Peumos](./imagenes/knco_los_peumos.png) y [Santa Rosa](./imagenes/knco_santa_rosa.png). Los dos equipos de Laboratorio Quilamapu no tienen mapa en esta guía. Para conocer la situación de cada estación, se debe revisar el [estado actual](#estado-actual).
 
 Las características generales de los sensores se pueden consultar en las fichas del fabricante: [WSC11 · Thies Clima](https://www.thiesclima.com/es/sensores-combinados/estaci%C3%B3n%2Bmeteorol%C3%B3gica%2Bcompact%2Bwsc11~4.9056.xx.00x/) y [TEROS 11 · METER Group](https://metergroup.com/products/teros-11/).
+
+<a id="ubicacion-estaciones"></a>
+
+<summary><h3>1.1. Ubicación de las estaciones en terreno</h3></summary>
+
+<details open>
+<table>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <strong>INDEF</strong><br>
+      <a href="./imagenes/knco_indef.png"><img src="./imagenes/knco_indef.png" alt="Ubicación de la estación KNCO en INDEF, comuna de Los Ángeles" width="387"></a>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <strong>Las Nieves</strong><br>
+      <a href="./imagenes/knco_las_nieves.png"><img src="./imagenes/knco_las_nieves.png" alt="Ubicación de las dos estaciones KNCO en Las Nieves, comuna de Pinto" width="387"></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="50%">
+      <strong>Los Peumos</strong><br>
+      <a href="./imagenes/knco_los_peumos.png"><img src="./imagenes/knco_los_peumos.png" alt="Ubicación de la estación KNCO en Los Peumos, comuna de Linares" width="387"></a>
+    </td>
+    <td align="center" valign="top" width="50%">
+      <strong>Santa Rosa</strong><br>
+      <a href="./imagenes/knco_santa_rosa.png"><img src="./imagenes/knco_santa_rosa.png" alt="Ubicación de la estación KNCO en Santa Rosa, comuna de Chillán" width="387"></a>
+    </td>
+  </tr>
+</table>
+
+</details>
 
 <a id="comunicacion-semanal"></a>
 
@@ -455,39 +486,40 @@ La API solicita una clave válida. Se debe volver a **Authorization de la colecc
 
 ## 4. Acceso a la API mediante HTML
 
-Para facilitar las pruebas y el acceso a los datos, también se ha desarrollado una **interfaz HTML** que se abre directamente en el navegador. Esta herramienta reúne la configuración, las consultas y la visualización de las respuestas en una sola página. A continuación se presentan los pasos para utilizarla y consultar los datos de las estaciones KNCO.
+Desde el navegador se puede ubicar una estación en el mapa, consultar sus mediciones y descargar los resultados.
 
 <a id="html-abrir"></a>
 
 ### 4.1. Abrir el archivo e ingresar los datos
 
-1. Con conexión a Internet, se debe abrir [sensor-api-tester_v06.html](./sensor-api-tester_v06.html) con doble clic o desde el navegador. Si esta interfaz se guardó con el nombre `index.html`, se debe abrir ese archivo.
-2. Se debe mantener la **URL base** en `https://knssm.signit.co.kr`.
-3. Se debe ingresar la **API Key proporcionada**. La opción **Recordar clave en este navegador** permite conservarla para próximas consultas; es opcional.
-4. En **Estación / predio**, se debe seleccionar el dispositivo. La lista incluye los siete equipos indicados en esta guía; también permite ingresar otro identificador manualmente.
+1. Con conexión a Internet, abrir [sensor-api-tester_v06.html](./sensor-api-tester_v06.html) con doble clic. Si se guardó como `index.html`, abrir ese archivo.
+2. Mantener la **URL base** en `https://knssm.signit.co.kr` e ingresar la **API Key** proporcionada. Para guardarla, marcar **Recordar clave en este navegador**.
+3. Elegir uno de los siete equipos en **Estación / predio** o en el **Mapa satelital**. Para escribir otro identificador, usar **Otro dispositivo (ingreso manual)**.
+
+El mapa se centra en la estación elegida y la marca en **rojo**. Con **Ver todas** aparecen las demás en gris. Para cambiar de estación, hacer clic en otro marcador. **Google Maps** abre la ubicación seleccionada.
+
+En la parte superior se puede cambiar el idioma (**ES / EN / 한국어**) o abrir la guía de pruebas con **?**.
 
 <a id="html-consultar"></a>
 
 ### 4.2. Elegir la consulta
 
-La interfaz tiene dos botones, **Última lectura** e **Historial**. Desde ellos se pueden realizar las tres consultas:
+**Cuadro 9.** Tipos de consulta.
 
-**Cuadro 9.** Opciones de consulta en la interfaz HTML y datos que se deben completar.
-
-| Lo que se necesita | Qué seleccionar y completar |
+| Qué se busca | Qué hacer antes de presionar **Consultar** |
 | --- | --- |
-| Última medición disponible | Se debe seleccionar **Última lectura** y presionar **Consultar**. No se necesitan fechas. |
-| Historial desde una fecha | Se debe seleccionar **Historial**, completar `from`, dejar `to` vacío y presionar **Consultar**. La consulta llega hasta el momento actual, sujeta al límite de registros. |
-| Historial entre dos fechas | Se debe seleccionar **Historial**, completar `from` y `to`, y presionar **Consultar**. El término debe ser posterior al inicio. |
+| Última medición disponible | Elegir **Última lectura**. No requiere fechas. |
+| Historial hasta el momento actual | Elegir **Historial**, indicar el inicio en `from` y dejar `to` vacío. |
+| Historial entre dos fechas | Elegir **Historial** e indicar el inicio en `from` y una fecha posterior en `to`. |
 
-**Las fechas se ingresan en la hora local del computador.** La interfaz las convierte automáticamente a UTC antes de enviarlas a la API. En Postman, en cambio, los ejemplos de esta guía se ingresan directamente en UTC.
+Por defecto, **Historial** abarca los últimos **15 días**. Las fechas se ingresan en la **hora local del computador** y la interfaz las convierte a UTC.
 
-El campo **limit** es opcional: se pueden solicitar de `1` a `10000` registros. Si se deja vacío, se aplica el valor predeterminado de la API, indicado en la interfaz como `1000`. Debajo del formulario se muestra la dirección de la consulta que se enviará.
+El campo `limit` admite de 1 a 10.000 registros. El valor inicial es **10.000**. Si se deja vacío, la API devuelve hasta **1.000**. La URL de la consulta aparece debajo del formulario.
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href="./imagenes/html01.PNG"><img src="./imagenes/html01.PNG" alt="Interfaz HTML: URL base, API Key, estación y consulta de última lectura" width="350"></a><br><strong>Figura 18.</strong> Configuración de la URL base, API Key, estación y consulta de última lectura en la interfaz HTML.</td>
-    <td align="center" width="50%"><a href="./imagenes/html02.PNG"><img src="./imagenes/html02.PNG" alt="Interfaz HTML: historial con fechas locales y límite de registros" width="350"></a><br><strong>Figura 19.</strong> Configuración del historial en la interfaz HTML con fechas locales y límite de registros.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html01.png"><img src="./imagenes/html01.png" alt="Mapa satelital centrado en INDEF, con un marcador rojo y la opción Última lectura activa" width="350"></a><br><strong>Figura 18.</strong> Selección de INDEF en el mapa y consulta de la última lectura.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html02.png"><img src="./imagenes/html02.png" alt="Historial de INDEF con fechas del 1 al 16 de diciembre y límite de 10.000 registros" width="350"></a><br><strong>Figura 19.</strong> Consulta del historial de INDEF para los últimos 15 días.</td>
   </tr>
 </table>
 
@@ -495,26 +527,28 @@ El campo **limit** es opcional: se pueden solicitar de `1` a `10000` registros. 
 
 ### 4.3. Leer y organizar los resultados
 
-Una respuesta **HTTP 200 · Consulta exitosa** indica que la solicitud se completó. En **Respuesta** se pueden revisar los datos y ajustar su presentación:
+Tras una **consulta exitosa (HTTP 200)**, la vista **Tabla** muestra las mediciones y un gráfico interactivo. En **Gráfico** se puede elegir una variable como **Humedad del suelo (%)**.
 
-**Cuadro 10.** Opciones de visualización de la respuesta en la interfaz HTML y función de cada control.
+**Última lectura** muestra un punto y **Historial** permite ver cómo cambia la variable en el tiempo. Al pasar el cursor sobre la curva o tocar un punto, se ven la fecha, la hora y el valor. Debajo aparecen el último dato, el mínimo, el máximo y, cuando corresponde, el promedio.
+
+**Cuadro 10.** Opciones para revisar y descargar los resultados.
 
 | Opción | Para qué sirve |
 | --- | --- |
-| **Tabla / JSON** | Alternar entre una tabla y la respuesta JSON recibida de la API. |
-| **UTC / Hora local / Hora del dispositivo** | Elegir cómo se muestran las fechas en la tabla. La hora local corresponde al computador; la del dispositivo usa la zona informada por la API. |
-| **Campos / Etiquetas** | Ver los nombres originales de los campos o sus etiquetas descriptivas. |
+| **UTC / Hora local / Hora del dispositivo** | Ver el gráfico y la tabla en UTC, en la hora del computador o en la de la estación. |
+| **Campos / Etiquetas** | Ver los nombres de la API o sus descripciones en la tabla. |
 | **Tipo de sensor** | Mostrar todos los sensores o filtrar por **Meteorología** o **Suelo**. |
-| **Seleccionar columnas** | Elegir las variables que aparecen en la tabla. La fecha de observación permanece visible. |
-| **ES / EN / 한국어** | Cambiar el idioma de la interfaz. |
-| **?** | Abrir la guía de pruebas y respuestas esperadas de la API. |
+| **Seleccionar columnas** | Elegir las variables de la tabla. La fecha y la hora siempre quedan visibles. |
+| **Descargar PNG** | Guardar el gráfico como imagen. |
+| **Descargar CSV** | Guardar todas las filas que cumplen el filtro, con las columnas elegidas. |
+| **JSON** | Revisar la respuesta original de la API y guardarla con **Descargar JSON completo**. |
 
-Los controles de horario, columnas y sensores se aplican a la vista **Tabla**. La vista **JSON** conserva los valores recibidos. Sus nombres y significados se describen en el [diccionario de la API](#diccionario-api). Se deben usar las barras de desplazamiento para recorrer tablas extensas.
+En historiales largos, las filas se muestran a medida que se recorre la tabla. El [diccionario de la API](#diccionario-api) explica cada campo.
 
 <table>
   <tr>
-    <td align="center" width="50%"><a href="./imagenes/html03.PNG"><img src="./imagenes/html03.PNG" alt="Respuesta exitosa de última lectura de Santa Rosa en una tabla HTML" width="350"></a><br><strong>Figura 20.</strong> Última lectura de Santa Rosa presentada en la tabla de la interfaz HTML.</td>
-    <td align="center" width="50%"><a href="./imagenes/html04.PNG"><img src="./imagenes/html04.PNG" alt="Respuesta exitosa del historial de INDEF con sus mediciones en una tabla HTML" width="350"></a><br><strong>Figura 21.</strong> Historial de INDEF presentado en la tabla de la interfaz HTML.</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html03.png"><img src="./imagenes/html03.png" alt="Gráfico con un punto y tabla de la última lectura de INDEF" width="350"></a><br><strong>Figura 20.</strong> Última lectura de humedad del suelo en INDEF (25 %).</td>
+    <td align="center" valign="top" width="50%"><a href="./imagenes/html04.png"><img src="./imagenes/html04.png" alt="Curva de humedad del suelo con intervalos sin datos y tabla de Las Nieves, equipo KSS25A0010" width="350"></a><br><strong>Figura 21.</strong> Historial de humedad del suelo en Las Nieves (KSS25A0010), con 1.375 lecturas.</td>
   </tr>
 </table>
 
@@ -522,10 +556,11 @@ Los controles de horario, columnas y sensores se aplican a la vista **Tabla**. L
 
 ### 4.4. Si faltan datos o aparece un error
 
-- **401:** se debe revisar la API Key ingresada.
-- **Sin mediciones:** se deben comprobar la estación y el período solicitado.
-- **`truncated: true`:** se debe dividir la consulta en períodos más cortos para recuperar los registros restantes.
-- **Lecturas antiguas o valores que requieren revisión:** se deben consultar el [estado actual de la estación](#estado-actual) y la [bitácora histórica](#bitacora), y verificar la fecha de observación.
+- Si aparece **401**, revisar la API Key.
+- Si **no hay mediciones**, comprobar la estación y las fechas. En **Tipo de sensor**, elegir **Todos**.
+- Los **cortes en la curva** indican que faltan valores o que pasó más tiempo de lo habitual entre lecturas.
+- Si `truncated` es `true`, consultar períodos más cortos para recuperar el resto del historial.
+- Si una lectura es antigua o parece incorrecta, revisar su fecha y hora, el [estado de la estación](#estado-actual) y la [bitácora](#bitacora).
 
 <a id="bitacora"></a>
 
@@ -541,11 +576,10 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 11.** Registro de situaciones, acciones realizadas y resultados en INDEF · KSS25A0003.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 22.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
+| 16-12-2026 | a) Continuidad de registros nocturnos, b) Lectura de humedad de suelo mas coherente con realidad terreno | a) Remplazo de batería de 5Ah por 15Ah, b) Cambio de ubicación de sensor de humedad |
 
 <a id="kss25a0008"></a>
 
@@ -553,11 +587,9 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 12.** Registro de situaciones, acciones realizadas y resultados en Las Nieves · KSS25A0008.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 23.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
 
 <a id="kss25a0010"></a>
 
@@ -565,11 +597,9 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 13.** Registro de situaciones, acciones realizadas y resultados en Las Nieves · KSS25A0010.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 24.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
 
 <a id="kss25a0002"></a>
 
@@ -577,11 +607,9 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 14.** Registro de situaciones, acciones realizadas y resultados en Los Peumos · KSS25A0002.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 25.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
 
 <a id="kss25a0001"></a>
 
@@ -589,11 +617,9 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 15.** Registro de situaciones, acciones realizadas y resultados en Santa Rosa · KSS25A0001.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 26.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
 
 <a id="kss25a0007"></a>
 
@@ -601,11 +627,9 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 16.** Registro de situaciones, acciones realizadas y resultados en Laboratorio Quilamapu · KSS25A0007.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 27.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Unidad en laboratorio agrometeorología quilamapu| No ha sido puesta en marcha de la estación. |
 
 <a id="kss25a0004"></a>
 
@@ -613,10 +637,8 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 
 **Cuadro 17.** Registro de situaciones, acciones realizadas y resultados en Laboratorio Quilamapu · KSS25A0004.
 
-| Fecha | Situación e impacto en los datos | Acción realizada y resultado | Foto |
-| --- | --- | --- | --- |
-| 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. | [<img src="imagenes/img-vitacora/KSS25A0010-v01.jpg" width="50" alt="Foto de bitácora">](imagenes/img-vitacora/KSS25A0010-v01.jpg) |
-
-**Figura 28.** Interior del gabinete, con batería, regulador de carga y conexiones, en la fotografía adjunta a la bitácora.
+| Fecha | Situación e impacto en los datos | Acción realizada y resultado |
+| --- | --- | --- |
+| 01-12-2026 | Unidad en laboratorio agrometeorología quilamapu| No ha sido puesta en marcha de la estación. |
 
 [Volver al estado actual](#estado-actual) · [Volver al índice](#indice)
