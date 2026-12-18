@@ -139,7 +139,7 @@ El siguiente diagnóstico resume la situación registrada de cada estación KNCO
 
 #### INDEF · KSS25A0003 ![Estado](https://img.shields.io/badge/EN_LÍNEA-22863a)
 
-Batería actual: 5 Ah. La estación pierde comunicación durante la noche y la recupera por la mañana. Está pendiente reemplazar la batería por una de mayor capacidad.
+Batería actual: 15 Ah. La estación depués del cambio de batería transmite en forma continua, a cada 10 min.
 
 <a id="actual-kss25a0008"></a>
 
@@ -157,7 +157,7 @@ Batería actual: 7 Ah. La estación pierde comunicación durante la noche y la r
 
 #### Los Peumos · KSS25A0002 ![Estado](https://img.shields.io/badge/EN_LÍNEA-22863a)
 
-Batería actual: 5 Ah. La estación pierde comunicación durante la noche y la recupera por la mañana. Está pendiente reemplazar la batería por una de mayor capacidad.
+Batería actual: 15 Ah. La estación depués del cambio de batería transmite en forma continua, a cada 10 min.
 
 <a id="actual-kss25a0001"></a>
 
@@ -610,6 +610,7 @@ Aquí se conserva el **historial de problemas, mantenciones y soluciones de cada
 | Fecha | Situación e impacto en los datos | Acción realizada y resultado |
 | --- | --- | --- |
 | 01-12-2026 | Inicio de la adquisición de datos. | Puesta en marcha de la estación. |
+| 18-12-2026 | a) Continuidad de registros nocturnos, b) Lectura de humedad de suelo mas coherente con realidad terreno | a) Remplazo de batería de 5Ah por 15Ah, b) Cambio de ubicación de sensor de humedad 
 
 <a id="kss25a0001"></a>
 
