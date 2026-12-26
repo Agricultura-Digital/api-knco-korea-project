@@ -23,6 +23,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import time
@@ -538,6 +539,68 @@ def abrir_ventana():
         return None
 
 
+def mostrar_png(ventana, ruta):
+    """Muestra el PNG completo y lo ajusta al tamaño de la ventana."""
+    import tkinter as tk
+    from PIL import Image, ImageTk
+
+    with Image.open(ruta) as png:
+        imagen = png.convert("RGB")
+
+    ancho, alto = ventana.winfo_screenwidth(), ventana.winfo_screenheight()
+
+    def ajustar(w, h):
+        escala = min(w / imagen.width, h / imagen.height)
+        return max(1, round(imagen.width * escala)), max(1, round(imagen.height * escala))
+
+    w, h = ajustar(min(imagen.width, ancho * 0.94), alto * 0.85)
+    ventana.title("KNCO · Comunicación de estaciones")
+    ventana.geometry(f"{w}x{h}+{(ancho - w) // 2}+{(alto - h) // 2}")
+    cuadro = tk.Label(ventana, bg="white", bd=0, highlightthickness=0)
+    cuadro.place(relwidth=1, relheight=1)
+
+    def mostrar(tamano):
+        if getattr(cuadro, "tamano", None) != tamano:
+            foto = ImageTk.PhotoImage(imagen.resize(tamano), master=ventana)
+            cuadro.configure(image=foto)
+            cuadro.foto = foto  # Tk necesita conservar la referencia mientras se ve la imagen.
+            cuadro.tamano = tamano
+
+    mostrar((w, h))
+    cuadro.bind("<Configure>", lambda evento: mostrar(ajustar(evento.width, evento.height)))
+    ventana.protocol("WM_DELETE_WINDOW", ventana.quit)
+    ventana.bind("<Escape>", lambda _evento: ventana.quit())
+    ventana.deiconify()
+    ventana.lift()
+    ventana.attributes("-topmost", True)
+    ventana.after(400, lambda: ventana.attributes("-topmost", False))
+    ventana.mainloop()
+
+
+def abrir_imagen(ruta, ventana=None):
+    """Usa la ventana de KNCO si está disponible y el visor del sistema como respaldo."""
+    raiz = ventana if ventana is not None else abrir_ventana()
+    if raiz is not None:
+        import tkinter as tk
+        try:
+            mostrar_png(raiz, ruta)
+            return
+        except (ImportError, OSError, RuntimeError, ValueError, tk.TclError) as exc:
+            print(f"Aviso: se usará el visor del sistema. {exc}", file=sys.stderr)
+        finally:
+            if ventana is None:
+                raiz.destroy()
+
+    try:
+        if os.name == "nt":
+            os.startfile(str(ruta))
+        else:
+            comando = "open" if sys.platform == "darwin" else "xdg-open"
+            subprocess.Popen([comando, str(ruta)])
+    except OSError as exc:
+        print(f"Aviso: no se pudo abrir la imagen guardada. {exc}", file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Continuidad de las cinco estaciones KNCO en las últimas 168 horas.")
     grupo = parser.add_mutually_exclusive_group()
@@ -566,8 +629,7 @@ def main():
         if args.readme:
             mensaje += f"\n\nSe actualizó la sección 1.2 de {args.readme}."
         print(mensaje)
-        if ventana is not None:
-            messagebox.showinfo("KNCO · Informe listo", mensaje, parent=ventana)
+        abrir_imagen(destino, ventana)
         return 0
     except (RuntimeError, OSError, ValueError, ImportError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
