@@ -200,7 +200,7 @@ Cada equipo tiene un identificador único. En la consulta se utiliza como device
 | INDEF | `KSS25A0003` | ✓ | ✓ |
 | Las Nieves | `KSS25A0008` | ✓ | |
 | Las Nieves | `KSS25A0010` | ✓ | ✓ |
-| Los Peumos | `KSS25A0002` | ✓ | |
+| Los Peumos | `KSS25A0002` | ✓ | ✓ |
 | Santa Rosa | `KSS25A0001` | ✓ | |
 | Laboratorio Quilamapu | `KSS25A0007` | ✓ | |
 | Laboratorio Quilamapu | `KSS25A0004` | ✓ | |
